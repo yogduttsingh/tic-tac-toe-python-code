@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<!--
+  This is the main HTML page for the Tic Tac Toe game.
+  It includes the game board, scoreboard, status message, and a new game button.
+  The page uses embedded CSS for styling and interaction with the backend.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Link to external CSS file -->
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<title>Tic Tac Toe</title>
+<style>
+  /* Import Google font Montserrat */
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600&display=swap');
+
+  /* Basic body styling */
+  body {
+    margin: 0;
+    font-family: 'Montserrat', sans-serif;
+    background: linear-gradient(180deg, #3b1e70 0%, #1a0e3a 100%);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+
+  /* Container for the game content */
+  .container {
+    max-width: 400px;
+    width: 100%;
+    text-align: center;
+  }
+
+  /* Main heading style */
+  h1 {
+    font-weight: 900;
+    font-size: 2.5rem;
+    margin-bottom: 0.2rem;
+  }
+
+  /* Subtitle style */
+  .subtitle {
+    font-weight: 400;
+    font-size: 1rem;
+    margin-bottom: 30px;
+    color: #ccc;
+  }
+
+  /* Scoreboard container */
+  .scoreboard {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 25px;
+  }
+
+  /* Individual score box style */
+  .score-box {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 15px 20px;
+    flex: 1;
+    margin: 0 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 0.9rem;
+    user-select: none;
+  }
+
+  /* Remove left margin for first score box */
+  .score-box:first-child {
+    margin-left: 0;
+  }
+
+  /* Remove right margin for last score box */
+  .score-box:last-child {
+    margin-right: 0;
+  }
+
+  /* Icon style inside score boxes */
+  .score-icon {
+    font-size: 1.2rem;
+    margin-bottom: 5px;
+  }
+
+  /* Color for player's score icon */
+  .score-you .score-icon {
+    color: #4dd0e1; /* cyan */
+  }
+
+  /* Color for draws score icon */
+  .score-draws .score-icon {
+    color: #ffca28; /* gold */
+  }
+
+  /* Color for AI score icon */
+  .score-ai .score-icon {
+    color: #f48fb1; /* pink */
+  }
+
+  /* Number style inside score boxes */
+  .score-number {
+    font-weight: 700;
+    font-size: 1.8rem;
+    margin-top: 3px;
+  }
+
+  /* Status message style */
+  .status {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 15px 0;
+    font-weight: 700;
+    font-size: 1.2rem;
+    margin-bottom: 25px;
+    user-select: none;
+  }
+
+  /* Game board container */
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 15px;
+    user-select: none;
+  }
+
+  /* Individual cell style */
+  .cell {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+    aspect-ratio: 1 / 1;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 2rem;
+  }
+
+  /* Cell hover effect */
+  .cell:hover {
+    background: rgba(255, 255, 255, 0.25);
+  }
+
+  /* New game button style */
+  .new-game-btn {
+    margin-top: 30px;
+    background: linear-gradient(90deg, #00c6ff 0%, #f7797d 100%);
+    border: none;
+    border-radius: 24px;
+    color: white;
+    font-weight: 600;
+    font-size: 1rem;
+    padding: 12px 30px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    user-select: none;
+    box-shadow: 0 4px 8px rgba(247, 121, 125, 0.5);
+    transition: box-shadow 0.3s ease;
+  }
+
+  /* New game button hover effect */
+  .new-game-btn:hover {
+    box-shadow: 0 6px 12px rgba(247, 121, 125, 0.8);
+  }
+
+  /* Icon inside button */
+  .btn-icon {
+    font-size: 1.2rem;
+  }
+</style>
+</head>
+<body>
+  <div class="container" role="main" aria-label="Tic Tac Toe game">
+    <h1>Tic Tac Toe</h1>
+    <div class="subtitle">Challenge the AI</div>
+
+    <!-- Scoreboard showing player, draws, and AI scores -->
+    <div class="scoreboard" aria-label="Scoreboard">
+      <div class="score-box score-you" aria-live="polite" aria-atomic="true">
+        <div class="score-icon" aria-hidden="true">👤</div>
+        <div>You</div>
+        <div class="score-number" id="score-you">0</div>
+      </div>
+      <div class="score-box score-draws" aria-live="polite" aria-atomic="true">
+        <div class="score-icon" aria-hidden="true">🏆</div>
+        <div>Draws</div>
+        <div class="score-number" id="score-draws">0</div>
+      </div>
+      <div class="score-box score-ai" aria-live="polite" aria-atomic="true">
+        <div class="score-icon" aria-hidden="true">🤖</div>
+        <div>AI</div>
+        <div class="score-number" id="score-ai">0</div>
+      </div>
+    </div>
+
+    <!-- Status message area -->
+    <div class="status" id="status" aria-live="polite" aria-atomic="true">Your Turn</div>
+
+    <!-- Game board grid -->
+    <div class="board" role="grid" aria-label="Tic Tac Toe board">
+      <div class="cell" role="gridcell" tabindex="0"></div>
+      <div class="cell" role="gridcell" tabindex="0"></div>
+      <div class="cell" role="gridcell" tabindex="0"></div>
+      <div class="cell" role="gridcell" tabindex="0"></div>
+      <div class="cell" role="gridcell" tabindex="0"></div>
+      <div class="cell" role="gridcell" tabindex="0"></div>
+      <div class="cell" role="gridcell" tabindex="0"></div>
+      <div class="cell" role="gridcell" tabindex="0"></div>
+      <div class="cell" role="gridcell" tabindex="0"></div>
+    </div>
+
+    <!-- Button to start a new game -->
+    <button class="new-game-btn" type="button" aria-label="Start a new game">
+      <span class="btn-icon" aria-hidden="true">↻</span> New Game
+    </button>
+  </div>
+<script>
+  // Wait for the page to load before running the script
+  document.addEventListener('DOMContentLoaded', () => {
+    // Get references to the game cells and UI elements
+    const cells = document.querySelectorAll('.cell');
+    const status = document.getElementById('status');
+    const scoreYou = document.getElementById('score-you');
+    const scoreDraws = document.getElementById('score-draws');
+    const scoreAI = document.getElementById('score-ai');
+
+    // Initialize the game board and state
+    let board = ['', '', '', '', '', '', '', '', ''];
+    let gameOver = false;
+
+    // Initialize scores for player, AI, and draws
+    let playerScore = 0;
+    let aiScore = 0;
+    let drawScore = 0;
+
+    // Update the board UI to show the current board state
+    function updateBoardUI(board) {
+      cells.forEach((cell, index) => {
+        cell.textContent = board[index];
+      });
+    }
+
+    // Update the status message shown to the player
+    function setStatus(message) {
+      status.textContent = message;
+    }
+
+    // Update the scoreboard with current scores
+    function updateScores() {
+      scoreYou.textContent = playerScore;
+      scoreAI.textContent = aiScore;
+      scoreDraws.textContent = drawScore;
+    }
+
+    // Handle a player making a move
+    async function makeMove(index) {
+      if (gameOver || board[index] !== '') return;
+
+      // Send the move to the backend server with the board before player's move
+      const response = await fetch('/move', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ board: board, player_move: index })
+      });
+
+      // If the move was invalid, show an error message
+      if (!response.ok) {
+        setStatus('Invalid move. Try again.');
+        return;
+      }
+
+      // Get the response data from the server
+      const data = await response.json();
+
+      // Update the board and UI immediately with player's move
+      board = data.board;
+      updateBoardUI(board);
+      setStatus('AI IS THINKING...🤔');
+
+      // Apply AI move after 800ms delay
+      const timer = setTimeout(() => {
+        updateBoardUI(board);
+
+        if (data.winner) {
+          gameOver = true;
+          if (data.winner === 'X') {
+            playerScore++;
+            setStatus('You win!');
+          } else if (data.winner === 'O') {
+            aiScore++;
+            setStatus('AI wins!');
+          } else if (data.winner === 'Draw') {
+            drawScore++;
+            setStatus('Draw!');
+          }
+          updateScores();
+        } else {
+          setStatus('Your turn');
+        }
+      }, 200);
+    }
+
+    // Add click event listeners to each cell for player moves
+    cells.forEach((cell, index) => {
+      cell.addEventListener('click', () => {
+        makeMove(index);
+      });
+    });
+
+    // Handle the new game button click to reset the board
+    const newGameBtn = document.querySelector('.new-game-btn');
+    newGameBtn.addEventListener('click', () => {
+      board = ['', '', '', '', '', '', '', '', ''];
+      gameOver = false;
+      updateBoardUI(board);
+      setStatus('Your turn');
+      // Scores are not reset on new game
+    });
+
+    // Initialize the scoreboard UI on page load
+    updateScores();
+  });
+</script>
+</body>
+</html>
